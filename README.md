@@ -1,167 +1,112 @@
 # Sign Language Gesture to Speech Glove
 
-An ESP32-based assistive technology project that recognizes predefined hand gestures and converts them into audible speech, helping bridge communication between people with speech or hearing impairments and others.
-
-## About the Project
-
-The **Sign Language Gesture to Speech Glove** is an embedded systems project designed to make everyday communication easier through gesture recognition and voice output.
-
-The glove uses an MPU6050 motion sensor to capture hand movements and an ESP32 microcontroller to process the sensor data. Based on predefined gesture patterns, the system identifies the corresponding output and uses Python-based text-to-speech to convert it into spoken words.
-
-The main objective is to develop a simple, affordable, and portable communication aid using embedded hardware and software.
-
-## Key Features
-
-- **Gesture Recognition:** Detects predefined hand gestures using motion sensor data.
-- **Motion Tracking:** Uses the MPU6050 accelerometer and gyroscope to capture hand orientation and movement.
-- **ESP32 Integration:** Processes sensor readings using an ESP32 microcontroller.
-- **Speech Conversion:** Converts recognized gestures into audible speech using Python text-to-speech.
-- **Real-Time Interaction:** Designed to provide speech output in response to recognized gestures.
-- **Portable Design:** Uses a wearable glove-based setup.
-
-## Technologies Used
-
-| Component | Purpose |
-|---|---|
-| ESP32 | Microcontroller and processing |
-| MPU6050 | Accelerometer and gyroscope |
-| Arduino IDE | ESP32 programming |
-| Embedded C/C++ | Sensor interfacing and gesture logic |
-| Python | Speech generation |
-| Text-to-Speech (TTS) | Converts text into spoken output |
-| Serial Communication | Transfers recognized gesture data |
-
-## Hardware Requirements
-
-- ESP32 Development Board
-- MPU6050 Motion Sensor
-- Glove
-- Connecting Jumper Wires
-- USB Cable
-- Computer/Laptop for programming and speech output
-
-## Working Principle
-
-The project follows a simple sequence:
-
-1. **Hand Movement:** The user performs a predefined hand gesture while wearing the glove.
-2. **Motion Detection:** The MPU6050 captures accelerometer and gyroscope readings.
-3. **Data Processing:** The ESP32 reads and processes the sensor values.
-4. **Gesture Identification:** The programmed logic matches the readings with predefined gesture patterns.
-5. **Text Generation:** The corresponding text is generated for the recognized gesture.
-6. **Speech Output:** Python-based text-to-speech converts the text into audible speech.
-
-### System Workflow
-
-```text
-     Hand Gesture
-          |
-          v
-    MPU6050 Sensor
-          |
-          v
-     ESP32 Board
-          |
-          v
-   Gesture Recognition
-          |
-          v
-    Text Generation
-          |
-          v
-   Python Text-to-Speech
-          |
-          v
-      Voice Output
-```
-
-## Project Structure
-
-```text
-Sign-Language-Gesture-to-Speech-Glove/
-│
-├── Project Code
-│
-├── Working Audio.mp4
-│
-├── Working Video 01.mp4
-│
-├── Working Video 02.mp4
-│
-└── README.md
-```
-
-## Getting Started
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/sahubhavna012-code/Sign-Language-Gesture-to-Speech-Glove.git
-```
-
-### 2. Open the Project
-
-Navigate to the downloaded project folder and open the project code.
-
-### 3. Hardware Setup
-
-- Connect the MPU6050 sensor to the ESP32 using the I2C interface.
-- Connect SDA and SCL to the configured ESP32 I2C pins.
-- Connect the ESP32 to your computer using a USB cable.
-
-### 4. Upload the ESP32 Code
-
-- Open the code in Arduino IDE.
-- Select the appropriate ESP32 board and COM port.
-- Upload the program to the ESP32.
-
-### 5. Configure Python
-
-Install Python and the required text-to-speech dependencies according to the speech script.
-
-### 6. Run the System
-
-Start the Python speech program, connect the ESP32, and perform the predefined gestures to test the voice output.
-
-## Applications
-
-- Assistive communication
-- Human-computer interaction
-- Gesture-based interfaces
-- Educational demonstrations
-- Embedded systems and IoT learning
-
-## Future Scope
-
-- Support for a larger vocabulary of gestures.
-- Improved gesture recognition accuracy.
-- Integration of flex sensors for finger-level movement detection.
-- Wireless communication between the glove and speech output device.
-- Development of a mobile application.
-- Support for multiple sign languages and more complex gesture sequences.
-
-## Project Demonstration
-
-The repository includes demonstration files:
-
-- Working Audio
-- Working Video 01
-- Working Video 02
-
-Check the repository for the demonstration recordings.
-
-## Contributors
-
-**Bhavna Sahu**
-
-Information Technology Engineering Student
-
-GitHub: [@sahubhavna012-code](https://github.com/sahubhavna012-code)
-
-## Acknowledgement
-
-This project was developed as an academic and practical exploration of embedded systems, motion sensing, gesture recognition, and assistive technology.
+An ESP32-based assistive technology prototype that reads hand orientation and finger-bend sensor data to recognize predefined sign-language gestures, display them on a hosted web dashboard, and transmit results over Bluetooth.
 
 ---
 
-**If you find this project interesting, consider giving the repository a star!**
+## How It Works
+
+1. **Sensor Capture**: Five flex sensors (one per finger) measure finger bending, while an **MPU6050** accelerometer and gyroscope (`0x68`) capture hand movement and orientation over I2C.
+2. **Gesture Classification**: The **ESP32** compares live flex and motion readings against programmed threshold rules to identify the active gesture.
+3. **Live Web Dashboard**: The ESP32 hosts an HTTP web server (`WebServer` on port 80) exposing:
+   - `/` — Live dashboard displaying recognized gestures, sensor values, and motion data.
+   - `/api/data` — JSON endpoint serving real-time readings.
+4. **Bluetooth Output**: Transmits recognized gesture output via `BluetoothSerial` (`Sign_Glove_ESP32`) for pairing with a companion device or speech output app.
+
+```text
+5 Flex Sensors + MPU6050 (I2C)
+              │
+              ▼
+        ESP32 Board
+      (Threshold Logic)
+        ┌─────┴─────┐
+        ▼           ▼
+  Web Dashboard   Bluetooth Serial
+  (/ & /api/data) (Sign_Glove_ESP32)
+```
+
+---
+
+## Hardware & Pin Mapping
+
+| Component | ESP32 Pin / Interface | Purpose |
+| :--- | :--- | :--- |
+| Thumb Flex Sensor | GPIO 36 | Finger bend reading |
+| Index Flex Sensor | GPIO 39 | Finger bend reading |
+| Middle Flex Sensor | GPIO 34 | Finger bend reading |
+| Ring Flex Sensor | GPIO 35 | Finger bend reading |
+| Pinky Flex Sensor | GPIO 32 | Finger bend reading |
+| MPU6050 | I2C (`0x68`) | Accelerometer & gyroscope motion tracking |
+| ESP32 Dev Board | Wi-Fi + Bluetooth | Processing, web server & wireless output |
+
+---
+
+## Supported Gesture Messages
+
+The current firmware in `Project Code` defines 11 gesture outputs:
+
+- `Hello! Good morning.`
+- `Yes, I agree.`
+- `No, thank you.`
+- `Thank you very much.`
+- `Excuse me / Attention please.`
+- `I am okay / Everything is fine.`
+- `I need water / I am thirsty.`
+- `I am hungry / Need food.`
+- `Need to use the washroom.`
+- `I love you / Take care.`
+- `EMERGENCY! Please help me!`
+
+---
+
+## Technologies Used
+
+- **Hardware**: ESP32, 5× Flex Sensors, MPU6050 (6-axis IMU)
+- **Firmware**: Embedded C/C++ (Arduino framework)
+- **Libraries**: `Wire.h`, `math.h`, `WiFi.h`, `WebServer.h`, `BluetoothSerial.h`
+- **Connectivity**: Wi-Fi (local dashboard + JSON API), Bluetooth Classic Serial, USB Serial Monitor (`150 ms` loop interval)
+
+---
+
+## Repository Structure
+
+```text
+Sign-Language-Gesture-to-Speech-Glove/
+├── Project Code             # ESP32 Arduino sketch source + overview notes
+├── Working Audio.mp4        # Audio demonstration recording
+├── Working Video 01.mp4     # Working prototype demo video 1
+├── Working Video 02.mp4     # Working prototype demo video 2
+└── README.md                # Project documentation
+```
+
+---
+
+## Getting Started
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/sahubhavna012-code/Sign-Language-Gesture-to-Speech-Glove.git
+   ```
+2. Open `Project Code` and copy the C++ sketch (starting from `#include <Wire.h>`) into a `.ino` file in **Arduino IDE**.
+3. Replace the placeholder Wi-Fi credentials with your own network before flashing:
+   ```cpp
+   const char* WIFI_SSID = "YOUR_WIFI_SSID";
+   const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
+   ```
+4. Select your **ESP32 Dev Module** board and COM port, then upload.
+5. Open Serial Monitor to view live flex values, acceleration data, recognized gestures, and the ESP32 local IP address for the web dashboard.
+
+---
+
+## Future Scope
+
+- Save the firmware directly as a standalone `.ino` sketch inside a `src/` folder.
+- Calibrate per-user flex thresholds dynamically and expand the gesture vocabulary.
+- Add a dedicated companion mobile app or script for Bluetooth text-to-speech playback.
+
+---
+
+## Author
+
+**Bhavna Sahu** — Information Technology Engineering Student  
+GitHub: [@sahubhavna012-code](https://github.com/sahubhavna012-code)
